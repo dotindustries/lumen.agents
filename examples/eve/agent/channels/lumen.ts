@@ -11,6 +11,7 @@ import {
   startInstall,
   type AgentSessionEvent,
   type LumenSessionMetadata,
+  verifyWebhook,
 } from "../lib/lumen";
 
 const continuationToken = (agentSessionId: string) => `agent-session:${agentSessionId}`;
@@ -108,7 +109,15 @@ export default defineChannel<LumenChannelState, { state: LumenChannelState }, Re
     }),
 
     POST<LumenChannelState>("/eve/v1/lumen/webhook", async (request, { from, waitUntil }) => {
-      const parsed = agentSessionEventSchema.safeParse(await request.json().catch(() => null));
+      const body = await request.text();
+      if (!verifyWebhook(request.headers, body, lumenConfig.webhookSecret)) {
+        return Response.json({ ok: false, error: "invalid signature" }, { status: 401 });
+      }
+      let payload: unknown = null;
+      try {
+        payload = JSON.parse(body);
+      } catch {}
+      const parsed = agentSessionEventSchema.safeParse(payload);
       if (!parsed.success) return Response.json({ ok: false, error: "unsupported event" }, { status: 400 });
       const event = parsed.data;
       if (event.oauthClientId !== lumenConfig.clientId) {

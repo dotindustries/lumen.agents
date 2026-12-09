@@ -66,4 +66,22 @@ Agents can't request `admin`.
 
 Lumen sends `AgentSessionEvent` webhooks with `action: "created"` when a step is assigned to the agent and `action: "prompted"` when a person sends a follow-up or stops the agent (`agentActivity.signal: "stop"`). Each request has an `Idempotency-Key` header. Return a 2xx within 5 seconds and do the work asynchronously. Lumen retries on timeouts, 408, 429 and 5xx.
 
-Before acting on a webhook, load the session with your own token (`GET /v1/agent-sessions/{id}`) and check that it belongs to your app user, as the examples do.
+### Verify webhooks
+
+Lumen signs every webhook with the app's signing secret, following [Standard Webhooks](https://www.standardwebhooks.com/). You get the secret (`whsec_…`) once when you create the app, and you can rotate it in Settings → Developers. Each request has three headers:
+
+| Header | Value |
+| --- | --- |
+| `webhook-id` | Unique message id, the same across retries |
+| `webhook-timestamp` | Unix time in seconds when the message was sent |
+| `webhook-signature` | `v1,<signature>`, space-separated when there is more than one |
+
+To verify a request:
+
+1. Base64-decode the part of the secret after `whsec_`. That is the HMAC key.
+2. Compute HMAC-SHA256 over `{webhook-id}.{webhook-timestamp}.{raw body}` and base64-encode it.
+3. Accept the request when any `v1` signature matches, compared in constant time, and the timestamp is within 5 minutes of now. Reject it otherwise.
+
+Verify the raw body before parsing it. After you rotate the secret, Lumen signs with both the old and the new secret for 24 hours, so you can roll out the new one without dropping webhooks. Any Standard Webhooks library can do the check for you.
+
+After verifying, load the session with your own token (`GET /v1/agent-sessions/{id}`) and check that it belongs to your app user, as the examples do.

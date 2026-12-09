@@ -24,7 +24,7 @@ The Lumen channel exposes three routes:
 | --- | --- |
 | `GET /eve/v1/lumen/install` | Sends an org admin to Lumen to install the agent (`actor=app`, PKCE) |
 | `GET /eve/v1/lumen/oauth/callback` | Finishes the install |
-| `POST /eve/v1/lumen/webhook` | Receives `AgentSessionEvent` webhooks |
+| `POST /eve/v1/lumen/webhook` | Verifies the signature and receives `AgentSessionEvent` webhooks |
 
 How a session runs:
 
@@ -58,7 +58,7 @@ npx cloudflared tunnel --url http://127.0.0.1:2000
    npm run manifest -- https://your-tunnel.trycloudflare.com
    ```
 
-   Open the link, check the summary, and create the app. Copy the client ID and secret into `.env.local` as `LUMEN_CLIENT_ID` and `LUMEN_CLIENT_SECRET`. You can also paste `lumen.manifest.json` in Settings → Developers → Create from manifest after replacing `https://your-agent.example.com`.
+   Open the link, check the summary, and create the app. Copy the client ID, the client secret and the webhook signing secret into `.env.local` as `LUMEN_CLIENT_ID`, `LUMEN_CLIENT_SECRET` and `LUMEN_WEBHOOK_SECRET`. You can also paste `lumen.manifest.json` in Settings → Developers → Create from manifest after replacing `https://your-agent.example.com`.
 
 3. Give the agent a model. `eve link` connects the project to Vercel AI Gateway, or set `AI_GATEWAY_API_KEY` in `.env.local`. Change the model in `agent/agent.ts`.
 
@@ -79,7 +79,7 @@ eve link
 eve deploy
 ```
 
-Set `LUMEN_CLIENT_ID`, `LUMEN_CLIENT_SECRET` and `PUBLIC_URL` in the deployment, and update the redirect and webhook URLs: create a new app from the manifest with the production URL, or keep one app per environment.
+Set `LUMEN_CLIENT_ID`, `LUMEN_CLIENT_SECRET`, `LUMEN_WEBHOOK_SECRET` and `PUBLIC_URL` in the deployment, and update the redirect and webhook URLs: create a new app from the manifest with the production URL, or keep one app per environment.
 
 ## Make it yours
 
@@ -94,6 +94,7 @@ Set `LUMEN_CLIENT_ID`, `LUMEN_CLIENT_SECRET` and `PUBLIC_URL` in the deployment,
 | --- | --- | --- |
 | `LUMEN_CLIENT_ID` | yes | |
 | `LUMEN_CLIENT_SECRET` | yes | |
+| `LUMEN_WEBHOOK_SECRET` | yes | |
 | `PUBLIC_URL` | yes | |
 | `LUMEN_APP_URL` | no | `https://app.lumen.run` |
 | `LUMEN_API_URL` | no | `https://api.lumen.run` |

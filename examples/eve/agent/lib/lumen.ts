@@ -20,6 +20,9 @@ export const lumenConfig = {
   get clientSecret() {
     return required("LUMEN_CLIENT_SECRET");
   },
+  get webhookSecret() {
+    return required("LUMEN_WEBHOOK_SECRET");
+  },
   get publicUrl() {
     return trimSlash(required("PUBLIC_URL"));
   },
@@ -147,6 +150,25 @@ export type LumenAgentSession = {
   stopped?: boolean;
   activities: Array<{ id: string; type: string; body: string; createdAt: string }>;
 };
+
+const WEBHOOK_TOLERANCE_SECONDS = 5 * 60;
+
+export function verifyWebhook(headers: Headers, body: string, secret: string, now = Date.now()) {
+  const id = headers.get("webhook-id");
+  const timestamp = headers.get("webhook-timestamp");
+  const signatures = headers.get("webhook-signature");
+  if (!id || !timestamp || !signatures || !/^\d+$/.test(timestamp)) return false;
+  if (Math.abs(now / 1000 - Number(timestamp)) > WEBHOOK_TOLERANCE_SECONDS) return false;
+
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest();
+  return signatures.split(" ").some((entry) => {
+    const [version, signature] = entry.split(",", 2);
+    if (version !== "v1" || !signature) return false;
+    const received = Buffer.from(signature, "base64");
+    return received.length === expected.length && timingSafeEqual(received, expected);
+  });
+}
 
 export function getAgentSession(organizationId: string, sessionId: string) {
   return lumenFetch<LumenAgentSession>(organizationId, `/agent-sessions/${encodeURIComponent(sessionId)}`);
