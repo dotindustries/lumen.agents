@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotindustries/lumen.agents/main/manifest/lumen-app-manifest.schema.json",
+  "_metadata": { "major_version": 1 },
+  "display_information": {
+    "name": "Eve agent",
+    "description": "An eve agent that works on Lumen process steps assigned to it.",
+    "homepage_url": "https://github.com/dotindustries/lumen.agents/tree/main/examples/eve"
+  },
+  "oauth_config": {
+    "redirect_urls": ["https://your-agent.example.com/eve/v1/lumen/oauth/callback"],
+    "scopes": { "app": ["read", "write", "assignable", "realtime"] }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "request_url": "https://your-agent.example.com/eve/v1/lumen/webhook"
+    },
+    "distribution": "private"
+  }
+}

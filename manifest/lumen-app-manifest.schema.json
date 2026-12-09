@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dotindustries/lumen.agents/main/manifest/lumen-app-manifest.schema.json",
+  "title": "Lumen app manifest",
+  "description": "Describes a Lumen OAuth application for an agent. Paste it in Lumen under Settings > Developers > Create from manifest, or open https://app.lumen.run/apps/new?manifest=<url-encoded JSON>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["display_information", "oauth_config"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "major_version": { "const": 1, "description": "Manifest format version." }
+      }
+    },
+    "display_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Application name. The installed agent appears under this name in assignee menus."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Shown on the install consent screen."
+        },
+        "homepage_url": { "$ref": "#/$defs/httpsUrl" },
+        "icon_url": {
+          "$ref": "#/$defs/httpsUrl",
+          "description": "Square image used as the agent's avatar."
+        }
+      }
+    },
+    "oauth_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["redirect_urls"],
+      "properties": {
+        "redirect_urls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/publicHttpsUrl" },
+          "description": "Where Lumen sends the admin back after installing the agent (authorization code flow with PKCE)."
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["app"],
+          "properties": {
+            "app": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["read", "write", "assignable", "realtime"] },
+              "description": "Scopes the agent acts with as an app user (actor=app). Defaults to all four."
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event_subscriptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["request_url"],
+          "properties": {
+            "request_url": {
+              "$ref": "#/$defs/publicHttpsUrl",
+              "description": "Lumen POSTs AgentSessionEvent webhooks (created, prompted) here."
+            }
+          }
+        },
+        "distribution": {
+          "enum": ["private", "public"],
+          "default": "private",
+          "description": "private: only the organization that created the app can install it. public: other organizations can install it too."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "httpsUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "publicHttpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://(?!(localhost|127\\.0\\.0\\.1|\\[::1\\])(:|/|$))"
+    }
+  }
+}
