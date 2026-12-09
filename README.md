@@ -69,4 +69,4 @@ Examples for other agent frameworks are welcome. Keep each one in its own folder
 
 ## License
 
-[MIT](LICENSE)
+[Apache 2.0](LICENSE)

@@ -30,5 +30,5 @@
   },
   "private": true,
   "description": "A Lumen agent built with eve: handles agent sessions on process steps.",
-  "license": "MIT"
+  "license": "Apache-2.0"
 }
